@@ -61,6 +61,8 @@ app.use(helmet({
                 // Google Maps full allowlist (Places, Directions, Geocoding, etc.)
                 'https://maps.googleapis.com',
                 'https://*.googleapis.com',
+                // Bootstrap CDN sourcemap fetches (DevTools only, harmless but CSP-blocked otherwise)
+                'https://stackpath.bootstrapcdn.com',
             ],
             frameSrc:   ["'none'"],
             objectSrc:  ["'none'"],
