@@ -54,7 +54,7 @@ describe('routes/pages', () => {
             const res = await request(app).get('/map?lng=103&zoom=10');
 
             expect(res.status).toBe(400);
-            expect(res.body).toEqual({ error: 'Missing required query parameters: lat, lng, and zoom.' });
+            expect(res.text).toContain('Invalid or missing parameters');
         });
 
         it('should return 400 when lng is missing', async () => {

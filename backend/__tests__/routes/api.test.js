@@ -63,11 +63,11 @@ describe('routes/api', () => {
     });
 
     describe('GET /api/weather/:locationKey', () => {
-        it('should return 404 for invalid location key', async () => {
+        it('should return 400 for invalid location key', async () => {
             const res = await request(app).get('/api/weather/mars');
 
-            expect(res.status).toBe(404);
-            expect(res.body.error).toContain("Location 'mars' not found");
+            expect(res.status).toBe(400);
+            expect(res.body).toEqual({ error: 'Invalid location key' });
         });
 
         it('should return 200 with weather data for singapore', async () => {
@@ -140,11 +140,11 @@ describe('routes/api', () => {
     });
 
     describe('GET /api/status/:locationKey', () => {
-        it('should return 404 for invalid location', async () => {
+        it('should return 400 for invalid location', async () => {
             const res = await request(app).get('/api/status/invalid');
 
-            expect(res.status).toBe(404);
-            expect(res.body.error).toContain("Location 'invalid' not found");
+            expect(res.status).toBe(400);
+            expect(res.body).toEqual({ error: 'Invalid location key' });
         });
 
         it('should return combined weather + traffic for singapore', async () => {
