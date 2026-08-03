@@ -71,6 +71,12 @@ app.use(helmet({
         },
     },
     crossOriginEmbedderPolicy: false,  // Google Maps requires this to be off
+    // Helmet defaults to 'no-referrer', which strips the Referer header from
+    // every request the page makes — including same-origin fetches. That
+    // broke the same-origin check on GET /api/gmaps/key (it always 403'd,
+    // even from the real page). 'strict-origin-when-cross-origin' is the
+    // browser default: full URL on same-origin requests, origin-only cross-origin.
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
 }));
 
 // ── Middleware ────────────────────────────────────────────────────────────────
