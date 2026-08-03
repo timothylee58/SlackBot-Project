@@ -40,15 +40,25 @@ function loadRainViewerOverlays() {
     fetch('https://api.rainviewer.com/public/weather-maps.json')
         .then(r => r.json())
         .then(data => {
+            // Use RainViewer's 256px tile size, which maps 1:1 to the requested
+            // zoom level. The 512px tiles cover 4x the area per tile (one zoom
+            // level coarser), so requesting them at the browser's actual zoom
+            // asks for imagery beyond what RainViewer's data supports at deeper
+            // zooms — that mismatch is what rendered as "Zoom Level Not
+            // Supported" placeholder tiles. maxZoom caps the overlay at the
+            // deepest zoom RainViewer's radar/satellite data actually covers;
+            // Google Maps then just leaves it off past that point instead of
+            // drawing broken tiles.
             const radarFrames = data.radar && data.radar.past;
             if (radarFrames && radarFrames.length) {
                 const latest = radarFrames[radarFrames.length - 1].path;
                 precipOverlay = new google.maps.ImageMapType({
                     getTileUrl: (coord, zoom) =>
-                        `https://tilecache.rainviewer.com${latest}/512/${zoom}/${coord.x}/${coord.y}/2/1_1.png`,
-                    tileSize: new google.maps.Size(512, 512),
+                        `https://tilecache.rainviewer.com${latest}/256/${zoom}/${coord.x}/${coord.y}/2/1_1.png`,
+                    tileSize: new google.maps.Size(256, 256),
                     opacity:  0.6,
                     name:     'Precipitation Radar',
+                    maxZoom:  12,
                 });
             }
             const satFrames = data.satellite && data.satellite.infrared;
@@ -56,10 +66,11 @@ function loadRainViewerOverlays() {
                 const latest = satFrames[satFrames.length - 1].path;
                 cloudOverlay = new google.maps.ImageMapType({
                     getTileUrl: (coord, zoom) =>
-                        `https://tilecache.rainviewer.com${latest}/512/${zoom}/${coord.x}/${coord.y}/0/0_0.png`,
-                    tileSize: new google.maps.Size(512, 512),
+                        `https://tilecache.rainviewer.com${latest}/256/${zoom}/${coord.x}/${coord.y}/0/0_0.png`,
+                    tileSize: new google.maps.Size(256, 256),
                     opacity:  0.5,
                     name:     'Cloud Cover',
+                    maxZoom:  12,
                 });
             }
         })
