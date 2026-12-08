@@ -85,7 +85,7 @@ async function triggerNotification(scheduleType) {
 
 // ── Schedules (all times = SGT, Asia/Singapore) ───────────────────────────────
 // node-cron uses server local time; cron expressions here are written in SGT.
-// Railway/Fly containers default to UTC, so SGT = UTC+8.
+// Fly containers default to UTC, so SGT = UTC+8.
 // Regular updates every 2 hours 8 AM–8 PM SGT
 cron.schedule('0 8,10,12,14,16,18,20 * * *', () => triggerNotification('regular-2h'), {
     timezone: 'Asia/Singapore'
