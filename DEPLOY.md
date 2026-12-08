@@ -1,60 +1,56 @@
 # Deployment Guide
 
-Railway is the **confirmed deployment platform**.
+Fly.io is the **confirmed deployment platform** (migrated from Railway, which is no longer used).
 
 ---
 
-## Railway
+## Fly.io
 
-Railway builds from `railway.json` using the Dockerfile builder.
+Fly builds from `fly.toml` using the `Dockerfile`. The weather cron jobs run
+inside the app process, so the machine must stay running:
+`auto_stop_machines = 'off'` and `min_machines_running = 1`.
 
 ### Prerequisites
 ```bash
-npm install -g @railway/cli
-railway login
+brew install flyctl   # or: curl -L https://fly.io/install.sh | sh
+fly auth login
 ```
 
 ### First Deploy
 ```bash
-# Link to a new Railway project
-railway init
+fly launch --no-deploy --copy-config   # reuse fly.toml; pick or create the app
 
-# Set required environment variables
-railway variables set \
+fly secrets set \
   LTA_ACCOUNT_KEY=... \
-  BASE_URL=https://<your-app>.up.railway.app \
-  GOOGLE_MAPS_API_KEY=AIza...
+  GOOGLE_MAPS_API_KEY=AIza... \
+  BASE_URL=https://<your-app>.fly.dev
 
-# Deploy
-railway up
+fly deploy
 ```
 
 > **Slack credentials** (`SLACK_BOT_TOKEN`, `SLACK_CHANNEL_ID`) can be set
-> via the in-app **⚙️ Slack Settings** panel instead of as environment variables.
+> via the in-app **Slack Settings** panel instead of as secrets.
+> Also set `NOTIFICATION_SECRET` and `SETTINGS_SECRET` to protect the
+> trigger and settings endpoints.
 
 ### Subsequent Deploys
 ```bash
-railway up
+fly deploy
 ```
-Or connect your GitHub repo in the Railway dashboard for automatic deploys on
-every push to `main`.
 
 ### Useful Commands
 ```bash
-railway logs          # tail live logs
-railway status        # deployment status
-railway shell         # shell into the running container
-railway variables     # list environment variables
+fly logs              # tail live logs
+fly status            # machine status
+fly ssh console       # shell into the running machine
+fly secrets list      # list secret names
 ```
 
 ---
 
 ## Fallbacks
 
-If Railway is unavailable, the app can also be deployed to:
-
-- **Fly.io** — `fly.toml` + `Dockerfile` are present. See `fly deploy` docs.
-- **Encore Cloud** — a `slackbot/` service wrapper is present.
+- **Encore Cloud** - a `slackbot/` service wrapper is present.
   See `encore run` / `git push encore main`.
 
 ---
@@ -79,5 +75,5 @@ docker compose up -d
 ### Hosted alternative
 Skip running your own Prometheus/Grafana by using
 [Grafana Cloud](https://grafana.com/products/cloud/)'s free tier — configure
-its Prometheus remote-write/scrape agent to hit your Railway app's public
+its Prometheus remote-write/scrape agent to hit your app's public
 `/metrics` URL.

@@ -11,7 +11,7 @@ const { requireSettingsAuth } = require('./controllers/settingsController');
 
 const app = express();
 
-// Trust a single proxy (required for rate limiting on Railway/Render)
+// Trust a single proxy (required for rate limiting on Fly.io/Render)
 app.set('trust proxy', 1);
 
 // ── Security headers ──────────────────────────────────────────────────────────
